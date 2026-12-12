@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use Zero-NN ReID or its C99 embedded tracker in your research, please cite this work."
+title: "Zero-NN ReID: Reliability-Aware Non-Neural Appearance Association for Resource-Constrained Multi-Person Tracking"
+type: software
+authors:
+  - family-names: Hakam
+    given-names: Abdul
+  - family-names: Antoniadis
+    given-names: Charalampos
+license: MIT
+repository-code: "https://github.com/hakammra/zero-nn-reid"
+keywords:
+  - multi-object tracking
+  - multi-person tracking
+  - resource-constrained vision
+  - re-identification
+  - C99
+  - BoT-SORT
