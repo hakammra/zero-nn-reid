@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zero-nn-reid"
+version = "1.0.0"
+description = "Reliability-Aware Non-Neural Appearance Association for Resource-Constrained Multi-Person Tracking (Python + Zero-Heap C99)."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Abdul Hakam" },
+    { name = "Charalampos Antoniadis" },
+]
+keywords = ["multi-object-tracking", "person-reidentification", "botsort", "c99", "computer-vision"]
+dependencies = [
+    "numpy>=1.24.0",
+    "opencv-python>=4.8.0",
+    "scipy>=1.11.0",
+    "lap==0.5.12",
+    "ultralytics==8.4.63",
+]
+
+[project.urls]
+Homepage = "https://github.com/hakammra/zero-nn-reid"
+Repository = "https://github.com/hakammra/zero-nn-reid"
+Issues = "https://github.com/hakammra/zero-nn-reid/issues"
+
+[tool.setuptools.packages.find]
+include = ["zero_nn_reid*"]

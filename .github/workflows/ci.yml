@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  c99-build-and-benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build strict C99 library and benchmark (32/32 and 32/64)
+        run: |
+          make clean
+          make all MAX_TRACKS=32 MAX_DETS=32
+          ./c99/demo_benchmark
+          make clean
+          make all MAX_TRACKS=32 MAX_DETS=64
+          ./c99/demo_benchmark
+
+  python-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies (CPU PyTorch + package)
+        run: |
+          python -m pip install --upgrade pip
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu torch torchvision
+          pip install -e .
+      - name: Run unit tests and descriptor microbenchmark
+        run: |
+          python -m unittest discover -s tests -v
+          python examples/benchmark_descriptor.py --boxes 500
