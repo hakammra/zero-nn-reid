@@ -7,7 +7,7 @@
 [![CI](https://github.com/hakammra/zero-nn-reid/actions/workflows/ci.yml/badge.svg)](https://github.com/hakammra/zero-nn-reid/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](pyproject.toml)
-[![C99](https://img.shields.io/badge/C99-Zero%20Heap%20%7C%200%20KB%20ReID%20Weights-2ea44f.svg)](c99/zero_nn_mcu.c)
+[![C99](https://img.shields.io/badge/C99-Zero%20Heap%20%7C%200%20B%20ReID%20Weights-2ea44f.svg)](c99/zero_nn_mcu.c)
 
 **Abdul Hakam** · **Charalampos Antoniadis**
 
@@ -23,11 +23,11 @@
 
 ## Overview
 
-**Zero-NN ReID** is an online tracking-by-detection association framework that eliminates dedicated neural Re-ID backbones (**`0 KB` learned appearance weights**; the upstream person detector remains neural) while outperforming motion-only trackers (ByteTrack, BoT-SORT, official OC-SORT) and stock BoT-SORT equipped with compact (`OSNet-x0.25`, `788.5 KB`) or full (`OSNet-AIN x1.0`, `8.47 MB`) neural Re-ID models.
+**Zero-NN ReID** is an online tracking-by-detection association framework that eliminates dedicated neural Re-ID backbones (**`0 B` learned appearance weights**; the upstream person detector remains neural) while outperforming motion-only trackers (ByteTrack, BoT-SORT, official `0.50 + BYTE` OC-SORT) and stock BoT-SORT equipped with compact (`OSNet-x0.25`, `788.5 KiB` FP32) or full (`OSNet-AIN x1.0`, `8.28 MiB` FP32) neural Re-ID models.
 
 It combines two tightly coupled pieces:
 
-1. **Compact 63-D Core-Crop Descriptor (`252 B` FP32 per template, `0 KB` model weights)**:
+1. **Compact 63-D Core-Crop Descriptor (`252 B` FP32 per template, `0 B` model weights)**:
    - Trims `24%` horizontally and `16%` vertically (`52% × 68%` interior garment core, rejecting `9.2×` background clutter vs. full boxes) and resizes once to `12×34`.
    - Extracts **54-D** three-zone HSV-6V Hellinger histograms (`12` chromatic Hue + `6` achromatic Value bins per zone, weights `0.55 / 0.20 / 0.25`) concatenated with **9-D** CIE Lab zone means (`0.84 / 0.16` L2-normalized weighting).
 2. **Three Reliability-Aware Association Rules** *(validated across all 5 handcrafted & neural representations — positive in `20/20` held-out factorial cells)*:
@@ -49,29 +49,30 @@ All thresholds were locked strictly on **15 PersonPath22 TRAIN clips** (`6,273` 
 
 | Tracker | ReID FP32 | PP22 Test74 (74 seqs)<br>HOTA / AssA / IDSW | MOT17 Train (7 seqs)<br>HOTA / AssA / IDSW | DanceTrack Val (25 seqs)<br>HOTA / AssA / IDSW | 4-Thread CPU<br>Extract / Box |
 | :--- | ---: | :---: | :---: | :---: | ---: |
-| ByteTrack | `0 KB` | 32.89 / 35.84 / 3,009 | 34.53 / 43.67 / 508 | 30.46 / 18.00 / 3,133 | `0.00 ms` |
-| BoT-SORT (Motion) | `0 KB` | 33.64 / 36.72 / 2,952 | 35.47 / 45.44 / 493 | 33.28 / 20.15 / 2,840 | `0.00 ms` |
-| Official `noahcao/OC_SORT` (Matched) | `0 KB` | 34.10 / 37.30 / 3,305 | 35.66 / 45.43 / 290 | 32.88 / 19.80 / 3,904 | `0.00 ms` |
-| Stock BoT-SORT + 63-D | `0 KB` | 34.08 / 37.55 / 2,944 | 35.39 / 45.03 / 478 | 34.51 / 21.79 / 3,153 | `0.41–0.47 ms` |
-| **Zero-NN ReID (Ours)** | **`0 KB`** | **34.65 / 38.94 / 2,621** | **36.61 / 48.38 / 418** | **37.25 / 25.35 / 2,650** | **`0.0995 ms` (C99)** |
-| Stock BoT-SORT + `OSNet-x0.25` | `788.5 KB` | 34.16 / 37.72 / 2,863 | 35.72 / 46.01 / 496 | 35.56 / 23.07 / 2,948 | `33.0–35.6 ms` |
-| Rules + `OSNet-x0.25` (Matched Ref) | `788.5 KB` | 35.12 / 39.98 / 2,475 | 36.82 / 48.85 / 409 | 36.82 / 24.71 / 2,575 | `33.0–35.6 ms` |
-| Stock BoT-SORT + `OSNet-AIN x1.0` | `8.47 MB` | 34.25 / 37.91 / 2,870 | 35.79 / 46.10 / 472 | 34.77 / 22.01 / 2,891 | `116.4–124.0 ms` |
-| Rules + `OSNet-AIN x1.0` (Matched Ref) | `8.47 MB` | 35.17 / 40.08 / 2,481 | 36.59 / 48.27 / 411 | 37.24 / 25.27 / 2,561 | `116.4–124.0 ms` |
+| ByteTrack | `0 B` | 32.89 / 35.84 / 3,009 | 34.53 / 43.67 / 508 | 30.46 / 18.00 / 3,133 | `0.00 ms` |
+| BoT-SORT (Motion) | `0 B` | 33.64 / 36.72 / 2,952 | 35.47 / 45.44 / 493 | 33.28 / 20.15 / 2,840 | `0.00 ms` |
+| Official `noahcao/OC_SORT` (`0.50 + BYTE`) | `0 B` | 34.10 / 37.30 / 3,305 | 35.66 / 45.43 / 290 | 32.88 / 19.80 / 3,904 | `0.00 ms` |
+| Stock BoT-SORT + 63-D | `0 B` | 34.08 / 37.55 / 2,944 | 35.39 / 45.03 / 478 | 34.51 / 21.79 / 3,153 | `0.41–0.47 ms` |
+| **Zero-NN ReID (Ours)** | **`0 B`** | **34.65 / 38.94 / 2,621** | **36.61 / 48.38 / 418** | **37.25 / 25.35 / 2,650** | **`0.0995 ms` (C99)** |
+| Stock BoT-SORT + `OSNet-x0.25` | `788.5 KiB` | 34.16 / 37.72 / 2,863 | 35.72 / 46.01 / 496 | 35.56 / 23.07 / 2,948 | `33.0–35.6 ms` |
+| Rules + `OSNet-x0.25` (Matched Ref) | `788.5 KiB` | 35.12 / 39.98 / 2,475 | 36.82 / 48.85 / 409 | 36.82 / 24.71 / 2,575 | `33.0–35.6 ms` |
+| Stock BoT-SORT + `OSNet-AIN x1.0` | `8.28 MiB` | 34.25 / 37.91 / 2,870 | 35.79 / 46.10 / 472 | 34.77 / 22.01 / 2,891 | `116.4–124.0 ms` |
+| Rules + `OSNet-AIN x1.0` (Matched Ref) | `8.28 MiB` | 35.17 / 40.08 / 2,481 | 36.59 / 48.27 / 411 | 37.24 / 25.27 / 2,561 | `116.4–124.0 ms` |
 
-- **Statistical Reliability** (`10,000` paired bootstrap resamples across all 106 sequences on `YOLO11n@640`, $K_D=1$):
-  - vs. **BoT-SORT Motion**: `+1.81 HOTA [+1.29, +2.38]`, `+3.09 AssA [+2.33, +3.91]` (`82/19/5` wins, $p = 1.9 \times 10^{-12}$, passes 3-benchmark Holm–Bonferroni).
-  - vs. **Stock BoT-SORT + OSNet-AIN x1.0**: `+1.65 AssA [+0.98, +2.41]` (`72/33/1` wins, $p = 8.78 \times 10^{-6}$, passes 3-benchmark Holm–Bonferroni on AssA across all 3 benchmarks).
+- **Unified Paired Statistical Reliability** (`10,000` paired bootstrap resamples across all 106 sequences on `YOLO11n@640`, $K_D=1$):
+  - vs. **BoT-SORT Motion**: `+1.83 HOTA [+1.31, +2.43]`, `+3.13 AssA [+2.36, +3.96]` (`83/18/5` wins, $p = 2.0 \times 10^{-11}$, passes 3-benchmark Holm–Bonferroni on HOTA and AssA).
+  - vs. **Stock BoT-SORT + OSNet-AIN x1.0**: `+0.89 HOTA [+0.45, +1.38]`, `+1.69 AssA [+1.00, +2.45]` (`73/32/1` AssA wins, $p = 5.7 \times 10^{-6}$, passes 3-benchmark Holm–Bonferroni on **both HOTA and AssA**).
+  - vs. **Matched Neural Reference (`Rules + OSNet-AIN x1.0`)**: pooled `-0.33 HOTA [-0.60, -0.07]` and `-0.52 AssA [-0.99, -0.06]`.
 
 ### 2. Central `5 × 2` Factorial Matrix (`Stock BoT-SORT → Proposed 3 Rules`, $K_D = 1$)
 
 | Representation | PP22-Y640 (`ΔHOTA`) | MOT17-Y640 (`ΔHOTA`) | DanceTrack (`ΔHOTA`) | PP22-FCOS (`ΔHOTA`) |
 | :--- | :---: | :---: | :---: | :---: |
-| Global HSV-6V (18-D, `0 KB`) | `33.80 → 34.13` (`+0.33`) | `35.51 → 36.76` (`+1.25`) | `33.83 → 34.66` (`+0.83`) | `34.95 → 37.89` (`+2.94`) |
-| Zoned HSV-54 (54-D, `0 KB`) | `34.05 → 34.66` (`+0.61`) | `35.37 → 36.55` (`+1.18`) | `34.56 → 37.22` (`+2.66`) | `37.31 → 40.60` (`+3.29`) |
-| **Zero-NN 63-D (`0 KB`)** | **`34.08 → 34.65` (`+0.57`)** | **`35.39 → 36.61` (`+1.22`)** | **`34.51 → 37.25` (`+2.73`)** | **`37.52 → 40.73` (`+3.21`)** |
-| `OSNet-x0.25` (`788.5 KB`) | `34.16 → 35.12` (`+0.96`) | `35.72 → 36.82` (`+1.11`) | `35.56 → 36.82` (`+1.26`) | `37.88 → 41.09` (`+3.20`) |
-| `OSNet-AIN x1.0` (`8.47 MB`) | `34.25 → 35.17` (`+0.92`) | `35.79 → 36.59` (`+0.80`) | `34.77 → 37.24` (`+2.47`) | `38.16 → 41.56` (`+3.40`) |
+| Global HSV-6V (18-D, `0 B`) | `33.80 → 34.13` (`+0.33`) | `35.51 → 36.76` (`+1.25`) | `33.83 → 34.66` (`+0.83`) | `34.95 → 37.89` (`+2.94`) |
+| Zoned HSV-54 (54-D, `0 B`) | `34.05 → 34.66` (`+0.61`) | `35.37 → 36.55` (`+1.18`) | `34.56 → 37.22` (`+2.66`) | `37.31 → 40.60` (`+3.29`) |
+| **Zero-NN 63-D (`0 B`)** | **`34.08 → 34.65` (`+0.57`)** | **`35.39 → 36.61` (`+1.22`)** | **`34.51 → 37.25` (`+2.73`)** | **`37.52 → 40.73` (`+3.21`)** |
+| `OSNet-x0.25` (`788.5 KiB`) | `34.16 → 35.12` (`+0.96`) | `35.72 → 36.82` (`+1.11`) | `35.56 → 36.82` (`+1.26`) | `37.88 → 41.09` (`+3.20`) |
+| `OSNet-AIN x1.0` (`8.28 MiB`) | `34.25 → 35.17` (`+0.92`) | `35.79 → 36.59` (`+0.80`) | `34.77 → 37.24` (`+2.47`) | `38.16 → 41.56` (`+3.40`) |
 
 ---
 
@@ -146,9 +147,9 @@ Each entry in `tracks` is `{"track_id": int, "xyxy": [x1, y1, x2, y2], "score": 
 
 [`c99/zero_nn_mcu.c`](c99/zero_nn_mcu.c) is a self-contained, **zero-heap (`malloc`-free)** ANSI/ISO C99 implementation compiling cleanly with **`gcc -O3 -std=c99 -Wall -Wextra -Werror` (0 warnings)**:
 
-- **Static state (`sizeof(ZnnTracker)`)**: `37,052 B` (`36.2 KiB`) for `32/32` | `54,108 B` (`52.8 KiB`) for `32/64`
-- **Python↔C99 Parity (`MOT17-02-SDP`, 600 frames)**: `0.99764` mean descriptor cosine (`99.5 us/box`), `29.872` vs. `30.005` HOTA (`Δ = -0.133`), `19.520` vs. `19.590` MOTA (`Δ = -0.070`), running at **`0.786 ms/frame` (`1,271.7 FPS`)**
-- **1080p Crowd Scaling**: `0.158 ms/f` (`6,316 FPS`) at `N=2` → `0.612 ms/f` (`1,635 FPS`) at `N=8` → `1.218 ms/f` (`821 FPS`) at `N=16` → `2.536 ms/f` (`394 FPS`) at `N=32`
+- **Static state (`sizeof(ZnnTracker)`)**: `37,052 B` (`36.2 KiB`) for `32/32` | `54,108 B` (`52.8 KiB`) for `32/64` (excluding call-stack workspace, caller buffers, and frame storage)
+- **Host Measured Agreement (`MOT17-02-SDP` with `YOLO11n@640` detections, 600 frames)**: `0.99764` mean descriptor cosine (`99.5 us/box`), `29.872` vs. `30.005` HOTA (`Δ = -0.133`), `51.263` vs. `51.615` AssA (`Δ = -0.352`), `19.520` vs. `19.590` MOTA (`Δ = -0.070`; `39` vs. `28` IDSW), running at **`0.786 ms/frame` (`1,271.7 FPS`)**
+- **Synthetic 1080p Host Scaling (`ctypes` loop, moving boxes on one frame)**: `0.158 ms/f` (`6,316 FPS`) at `N=2` → `0.612 ms/f` (`1,635 FPS`) at `N=8` → `1.218 ms/f` (`821 FPS`) at `N=16` → `2.536 ms/f` (`394 FPS`) at `N=32`
 
 <p align="center">
   <img src="docs/assets/c99_scaling.png" alt="Native C99 Crowd Scaling and Lost-Track Recovery Gap Durations" width="96%"/>

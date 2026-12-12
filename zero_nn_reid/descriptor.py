@@ -36,24 +36,27 @@ def box_geometry(box_xyxy: np.ndarray, img_w: int, img_h: int, border_margin_px:
         and (img_h - y2) >= border_margin_px
     )
     return BoxGeometry(
-        height=bh / max(1.0, float(img_h)),
-        width=bw / max(1.0, float(img_w)),
+        height=bh,
+        width=bw,
         aspect=bw / bh,
-        y2=y2 / max(1.0, float(img_h)),
-        cx=(0.5 * (x1 + x2)) / max(1.0, float(img_w)),
+        y2=y2,
+        cx=0.5 * (x1 + x2),
         border_clear=border_clear,
     )
 
 
 def geometry_similarity(a: BoxGeometry, b: BoxGeometry) -> tuple[float, bool]:
-    """Return depth-consistent similarity in [0, 1] and validity flag."""
+    """Depth-consistent height & aspect similarity in [0, 1] matching evaluated Python implementation."""
     if not (a.border_clear and b.border_clear):
-        return 0.0, False
-    h_err = abs(math.log(max(1e-6, a.height) / max(1e-6, b.height)))
-    y_err = abs(a.y2 - b.y2) / max(1e-6, 0.5 * (a.height + b.height))
-    asp_err = abs(math.log(max(1e-6, a.aspect) / max(1e-6, b.aspect)))
-    score = math.exp(-(h_err / 0.35 + y_err / 0.45 + 0.5 * asp_err / 0.45))
-    return float(max(0.0, min(1.0, score))), True
+        return 1.0, False
+    scale = max(a.height, b.height, 1.0)
+    if abs(a.y2 - b.y2) > 0.35 * scale:
+        return 1.0, False
+    h_log_diff = abs(math.log(max(b.height, 1.0) / max(a.height, 1.0)))
+    a_log_diff = abs(math.log(max(b.aspect, 0.05) / max(a.aspect, 0.05)))
+    height_sim = math.exp(-h_log_diff / 0.35)
+    aspect_sim = math.exp(-a_log_diff / 0.55)
+    return float(0.75 * height_sim + 0.25 * aspect_sim), True
 
 
 class FastZoneColorLabExtractor:
