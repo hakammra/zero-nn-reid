@@ -13,8 +13,7 @@
  *   6. Two-stage ByteTrack/BoT-SORT association with true IoU-only Stage-2 recovery
  *      and strided K_D Kalman predict-only support.
  *
- * Target MCUs: STM32N6 (Cortex-M55 + Neural-ART NPU), ESP32-S3 (Xtensa LX7 240 MHz),
- * and Raspberry Pi 5 / ARM Cortex-A CPUs. Zero dynamic memory allocation.
+ * Designed for deterministic, zero-dynamic-memory-allocation host and resource-constrained C99 deployment.
  */
 
 #ifndef ZERO_NN_MCU_H
@@ -52,7 +51,7 @@ extern "C" {
 typedef enum {
     ZNN_PIX_BGR888 = 0,
     ZNN_PIX_RGB888 = 1,
-    ZNN_PIX_RGB565 = 2   /* Native OV2640 camera format on ESP32-S3-CAM */
+    ZNN_PIX_RGB565 = 2   /* Packed 16-bit RGB565 camera format */
 } ZnnPixelFormat;
 
 typedef enum {

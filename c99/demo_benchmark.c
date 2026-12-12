@@ -3,10 +3,8 @@
  */
 #include "zero_nn_mcu.h"
 
-#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <time.h>
 
 static double now_sec(void) {
@@ -45,12 +43,12 @@ int main(void) {
     printf("| Active N | us / frame | ms / frame |  FPS   |\n");
     printf("|---------:|-----------:|-----------:|-------:|\n");
 
-    ZnnOutput outs[ZNN_MAX_TRACKS];
+    ZnnOutputTrack outs[ZNN_MAX_TRACKS];
     for (int c = 0; c < n_cases; ++c) {
         int N = ns[c];
         if (N > ZNN_MAX_DETS) continue;
         znn_tracker_init(&trk, W, H, &cfg);
-        ZnnDetection dets[ZNN_MAX_DETS];
+        ZnnDet dets[ZNN_MAX_DETS];
         for (int i = 0; i < N; ++i) {
             float cx = 40.0f + (float)(W - 80) * ((float)i + 0.5f) / (float)N;
             float cy = 120.0f + 160.0f * (float)(i % 3) * 0.5f;
@@ -62,7 +60,7 @@ int main(void) {
         }
         /* Warmup */
         for (int s = 0; s < 20; ++s) {
-            (void)znn_tracker_update(&trk, frame, W * 3, 0, dets, N, outs, ZNN_MAX_TRACKS);
+            (void)znn_tracker_update(&trk, frame, W * 3, ZNN_PIX_BGR888, dets, N, outs, ZNN_MAX_TRACKS);
         }
         const int iters = 300;
         double t0 = now_sec();
@@ -73,7 +71,7 @@ int main(void) {
                 dets[i].x1 = cx - 24.0f;
                 dets[i].x2 = cx + 24.0f;
             }
-            (void)znn_tracker_update(&trk, frame, W * 3, 0, dets, N, outs, ZNN_MAX_TRACKS);
+            (void)znn_tracker_update(&trk, frame, W * 3, ZNN_PIX_BGR888, dets, N, outs, ZNN_MAX_TRACKS);
         }
         double dt = now_sec() - t0;
         double us_f = 1e6 * dt / (double)iters;
