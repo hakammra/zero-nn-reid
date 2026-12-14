@@ -47,22 +47,24 @@ All thresholds were locked strictly on **15 PersonPath22 TRAIN clips** (`6,273` 
 
 ### 1. Held-Out Comparison (`YOLO11n@640`, $K_D = 1$)
 
-| Tracker | ReID FP32 | PP22 Test74 (74 seqs)<br>HOTA / AssA / IDSW | MOT17 Train (7 seqs)<br>HOTA / AssA / IDSW | DanceTrack Val (25 seqs)<br>HOTA / AssA / IDSW | 4-Thread CPU<br>Extract / Box |
+| Tracker | ReID FP32 | PP22 Test74 (74 seqs)<br>HOTA / AssA / IDSW | MOT17 Train (7 seqs)<br>HOTA / AssA / IDSW | DanceTrack Val (25 seqs)<br>HOTA / AssA / IDSW | 4-Thread Host CPU<br>Extract / Box |
 | :--- | ---: | :---: | :---: | :---: | ---: |
 | ByteTrack | `0 B` | 32.89 / 35.84 / 3,009 | 34.53 / 43.67 / 508 | 30.46 / 18.00 / 3,133 | `0.00 ms` |
 | BoT-SORT (Motion) | `0 B` | 33.64 / 36.72 / 2,952 | 35.47 / 45.44 / 493 | 33.28 / 20.15 / 2,840 | `0.00 ms` |
 | Official `noahcao/OC_SORT` (`0.50 + BYTE`) | `0 B` | 34.10 / 37.30 / 3,305 | 35.66 / 45.43 / 290 | 32.88 / 19.80 / 3,904 | `0.00 ms` |
-| Stock BoT-SORT + 63-D | `0 B` | 34.08 / 37.55 / 2,944 | 35.39 / 45.03 / 478 | 34.51 / 21.79 / 3,153 | `0.41–0.47 ms` |
-| **Zero-NN ReID (Ours)** | **`0 B`** | **34.65 / 38.94 / 2,621** | **36.61 / 48.38 / 418** | **37.25 / 25.35 / 2,650** | **`0.0995 ms` (C99)** |
-| Stock BoT-SORT + `OSNet-x0.25` | `788.5 KiB` | 34.16 / 37.72 / 2,863 | 35.72 / 46.01 / 496 | 35.56 / 23.07 / 2,948 | `33.0–35.6 ms` |
-| Rules + `OSNet-x0.25` (Matched Ref) | `788.5 KiB` | 35.12 / 39.98 / 2,475 | 36.82 / 48.85 / 409 | 36.82 / 24.71 / 2,575 | `33.0–35.6 ms` |
-| Stock BoT-SORT + `OSNet-AIN x1.0` | `8.28 MiB` | 34.25 / 37.91 / 2,870 | 35.79 / 46.10 / 472 | 34.77 / 22.01 / 2,891 | `116.4–124.0 ms` |
-| Rules + `OSNet-AIN x1.0` (Matched Ref) | `8.28 MiB` | 35.17 / 40.08 / 2,481 | 36.59 / 48.27 / 411 | 37.24 / 25.27 / 2,561 | `116.4–124.0 ms` |
+| Stock BoT-SORT + 63-D | `0 B` | 34.08 / 37.55 / 2,944 | 35.39 / 45.03 / 478 | 34.51 / 21.79 / 3,153 | `0.41–0.47 ms` (Py) |
+| **Zero-NN ReID (Ours)** | **`0 B`** | **34.65 / 38.94 / 2,621** | **36.61 / 48.38 / 418** | **37.25 / 25.35 / 2,650** | **`0.41–0.47 ms` (Py) / `0.0995 ms` (C99)** |
+| Stock BoT-SORT + `OSNet-x0.25` | `788.5 KiB` | 34.16 / 37.72 / 2,863 | 35.72 / 46.01 / 496 | 35.56 / 23.07 / 2,948 | `33.0–35.6 ms` (PyTorch, b=1) |
+| Rules + `OSNet-x0.25` (Matched Ref) | `788.5 KiB` | 35.12 / 39.98 / 2,475 | 36.82 / 48.85 / 409 | 36.82 / 24.71 / 2,575 | `33.0–35.6 ms` (PyTorch, b=1) |
+| Stock BoT-SORT + `OSNet-AIN x1.0` | `8.28 MiB` | 34.25 / 37.91 / 2,870 | 35.79 / 46.10 / 472 | 34.77 / 22.01 / 2,891 | `116.4–124.0 ms` (PyTorch, b=1) |
+| Rules + `OSNet-AIN x1.0` (Matched Ref) | `8.28 MiB` | 35.17 / 40.08 / 2,481 | 36.59 / 48.27 / 411 | 37.24 / 25.27 / 2,561 | `116.4–124.0 ms` (PyTorch, b=1) |
 
 - **Unified Paired Statistical Reliability** (`10,000` paired bootstrap resamples across all 106 sequences on `YOLO11n@640`, $K_D=1$):
-  - vs. **BoT-SORT Motion**: `+1.83 HOTA [+1.31, +2.43]`, `+3.13 AssA [+2.36, +3.96]` (`83/18/5` wins, $p = 2.0 \times 10^{-11}$, passes 3-benchmark Holm–Bonferroni on HOTA and AssA).
-  - vs. **Stock BoT-SORT + OSNet-AIN x1.0**: `+0.89 HOTA [+0.45, +1.38]`, `+1.69 AssA [+1.00, +2.45]` (`73/32/1` AssA wins, $p = 5.7 \times 10^{-6}$, passes 3-benchmark Holm–Bonferroni on **both HOTA and AssA**).
-  - vs. **Matched Neural Reference (`Rules + OSNet-AIN x1.0`)**: pooled `-0.33 HOTA [-0.60, -0.07]` and `-0.52 AssA [-0.99, -0.06]`.
+  - vs. **BoT-SORT Motion**: `+1.83 HOTA [+1.31, +2.43]`, `+3.13 AssA [+2.36, +3.96]` (`83/18/5` wins, $p = 2.0 \times 10^{-11}$, Holm-significant on HOTA and AssA across all 3 benchmarks).
+  - vs. **Stock BoT-SORT + OSNet-AIN x1.0**: `+0.89 HOTA [+0.45, +1.38]`, `+1.69 AssA [+1.00, +2.45]` (`73/32/1` AssA wins, $p = 5.7 \times 10^{-6}$, Holm-adjusted $p = 0.0464$ on HOTA and $\le 0.0229$ on AssA).
+  - vs. **Matched Compact Reference (`Rules + OSNet-x0.25`)**: pooled `-0.10 HOTA [-0.41, +0.23]` (CI spans zero; Wilcoxon $p = 0.034$) and `-0.13 AssA [-0.65, +0.42]` ($p = 0.063$).
+  - vs. **Matched Full Reference (`Rules + OSNet-AIN x1.0`)**: pooled `-0.33 HOTA [-0.60, -0.07]` and `-0.52 AssA [-0.99, -0.06]`.
+- *Note on CPU timings*: OSNet timings reflect unoptimized FP32 PyTorch at batch size 1 (`76×–270×` slower than Python OpenCV 63-D; `340×–1,200×` slower than native C99); batched ONNX Runtime / OpenVINO would narrow the neural gap.
 
 ### 2. Central `5 × 2` Factorial Matrix (`Stock BoT-SORT → Proposed 3 Rules`, $K_D = 1$)
 
@@ -145,7 +147,7 @@ Each entry in `tracks` is `{"track_id": int, "xyxy": [x1, y1, x2, y2], "score": 
 
 ## Pure C99 Engine
 
-[`c99/zero_nn_mcu.c`](c99/zero_nn_mcu.c) is a self-contained, **zero-heap (`malloc`-free)** ANSI/ISO C99 implementation compiling cleanly with **`gcc -O3 -std=c99 -Wall -Wextra -Werror` (0 warnings)**:
+[`c99/zero_nn_mcu.c`](c99/zero_nn_mcu.c) is a self-contained, **zero-heap (`malloc`-free library; only the standalone demo harness allocates its test frame)** ANSI/ISO C99 implementation compiling cleanly with **`gcc -O3 -std=c99 -Wall -Wextra -Werror` (0 warnings)**:
 
 - **Static state (`sizeof(ZnnTracker)`)**: `37,052 B` (`36.2 KiB`) for `32/32` | `54,108 B` (`52.8 KiB`) for `32/64` (excluding call-stack workspace, caller buffers, and frame storage)
 - **Host Measured Agreement (`MOT17-02-SDP` with `YOLO11n@640` detections, 600 frames)**: `0.99764` mean descriptor cosine (`99.5 us/box`), `29.872` vs. `30.005` HOTA (`Δ = -0.133`), `51.263` vs. `51.615` AssA (`Δ = -0.352`), `19.520` vs. `19.590` MOTA (`Δ = -0.070`; `39` vs. `28` IDSW), running at **`0.786 ms/frame` (`1,271.7 FPS`)**

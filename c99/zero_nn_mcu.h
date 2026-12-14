@@ -1,11 +1,11 @@
 /*
- * zero_nn_mcu.h — Zero-Neural-Network (0 KB weights) Edge Multi-Person Tracker
+ * zero_nn_mcu.h — Zero-Neural-Network (0 B learned weights) Multi-Person Tracker
  *
- * Portable, zero-malloc ANSI C99 reference implementation matching the frozen
- * Python `zero_nn_reid` architecture validated across PersonPath22 (74 test),
- * MOT17 (7 zero-shot), and DanceTrack val (25 zero-shot):
+ * Portable, zero-malloc ANSI/ISO C99 reference implementation of the frozen
+ * `zero_nn_reid` architecture validated across PersonPath22 (74 test),
+ * MOT17 (7 held-out), and DanceTrack val (25 held-out):
  *   1. Single-resize (12x34) 63-D anatomical 3-zone HSV-6V Hellinger + CIE Lab
- *      descriptor (`0 KB` ReID weights; supports native RGB888, BGR888, RGB565).
+ *      descriptor (`0 B` learned ReID weights; supports RGB888, BGR888, RGB565).
  *   2. Depth-consistent BoxGeometry similarity.
  *   3. Confidence-gated Stage-1 Re-ID fusion (blocks fuse_score bypass for s < 0.50).
  *   4. Overlap-frozen clean EMA template update (freezes when min-area overlap > 0.35).
@@ -13,7 +13,7 @@
  *   6. Two-stage ByteTrack/BoT-SORT association with true IoU-only Stage-2 recovery
  *      and strided K_D Kalman predict-only support.
  *
- * Designed for deterministic, zero-dynamic-memory-allocation host and resource-constrained C99 deployment.
+ * Host-measured, deterministic, zero-dynamic-memory-allocation C99 library.
  */
 
 #ifndef ZERO_NN_MCU_H
@@ -26,7 +26,7 @@
 extern "C" {
 #endif
 
-/* --- Compile-time static capacities (tune per target MCU SRAM budget) --- */
+/* --- Compile-time static capacities (sets sizeof(ZnnTracker)) --- */
 #ifndef ZNN_MAX_TRACKS
 #define ZNN_MAX_TRACKS 32
 #endif

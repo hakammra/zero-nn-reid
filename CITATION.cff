@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use Zero-NN ReID or its C99 embedded tracker in your research, please cite this work."
+message: "If you use Zero-NN ReID or its portable C99 tracker in your research, please cite this work."
 title: "Zero-NN ReID: Reliability-Aware Non-Neural Appearance Association for Resource-Constrained Multi-Person Tracking"
 type: software
 authors:

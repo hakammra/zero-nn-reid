@@ -1,6 +1,6 @@
 """63-D Core-Crop 3-Zone HSV-6V Hellinger + CIE Lab Descriptor & Depth-Consistent BoxGeometry.
 
-Zero neural weights (0 KB). Designed for real-time edge CPU and MCU deployment.
+Zero learned appearance weights (0 B). Designed for lightweight CPU tracking.
 """
 
 from __future__ import annotations

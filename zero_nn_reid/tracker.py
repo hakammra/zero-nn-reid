@@ -195,7 +195,8 @@ def build_zero_nn_reid_tracker(
                 tid = int(tr.track_id)
                 if d_idx in self.overlapped_high and tid in prev_feats:
                     tr.smooth_feat = prev_feats[tid]
-                    continue
+                    if tid in self.app_states:
+                        continue
                 st = self.app_states.setdefault(tid, _TrackAppState())
                 geom = self.det_geoms.get(d_idx)
                 if geom is not None and geom.border_clear:

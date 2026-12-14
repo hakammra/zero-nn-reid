@@ -1,9 +1,9 @@
 /*
- * zero_nn_mcu.c — Zero-Neural-Network (0 KB weights) Edge Multi-Person Tracker
+ * zero_nn_mcu.c — Zero-Neural-Network (0 B learned appearance weights) Multi-Person Tracker
  *
- * 100% portable ANSI C99, zero malloc/free, zero external dependencies beyond
- * standard <math.h> and <string.h>. Designed for STM32N6 (Cortex-M55), ESP32-S3
- * (Xtensa LX7 @ 240 MHz), and Raspberry Pi 5 / ARM Cortex-A CPUs.
+ * 100% portable ANSI/ISO C99, zero malloc/free in the tracker library, zero
+ * external dependencies beyond standard <math.h> and <string.h>. Verified on
+ * host CPUs with compile-time static struct sizing.
  */
 
 #include "zero_nn_mcu.h"
@@ -41,7 +41,7 @@ static inline void _read_pixel_rgb(
         *g = p[1];
         *b = p[2];
     } else {
-        /* RGB565 little-endian (native OV2640 format on ESP32-S3-CAM) */
+        /* Packed 16-bit RGB565 little-endian format */
         const uint8_t *p = row + (size_t)x * 2u;
         uint16_t v = (uint16_t)p[0] | ((uint16_t)p[1] << 8);
         uint8_t r5 = (uint8_t)((v >> 11) & 0x1Fu);
